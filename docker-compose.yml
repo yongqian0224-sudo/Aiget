@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: aiget
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: aiget
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+
+  backend:
+    build: ./backend
+    restart: always
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://aiget:${DB_PASSWORD}@db:5432/aiget
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [db, redis]
+    volumes:
+      - appdata:/data
+
+  worker:
+    build: ./backend
+    restart: always
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://aiget:${DB_PASSWORD}@db:5432/aiget
+      REDIS_URL: redis://redis:6379/0
+    # -B 同时运行定时任务；concurrency 控制同时开几个浏览器，2 核 4G 服务器建议 2
+    command: celery -A worker.celery_app worker -B --loglevel=INFO --concurrency=2
+    depends_on: [db, redis, backend]
+    shm_size: "1gb"
+    volumes:
+      - appdata:/data
+
+  web:
+    build: ./frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on: [backend]
+
+volumes:
+  pgdata:
+  appdata:

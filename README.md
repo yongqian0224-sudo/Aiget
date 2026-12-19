@@ -12,6 +12,22 @@
 
 服务器建议 **2 核 4G 以上**（每个浏览器约占 500MB 内存）。
 
+### 最快：一键部署脚本
+
+用 root 登录服务器后执行：
+
+```bash
+apt-get update -y && apt-get install -y git
+cd /root && git clone https://github.com/yongqian0224-sudo/Aiget.git
+cd Aiget && bash deploy.sh
+```
+
+脚本会自动：安装 Docker → 配置国内镜像加速 → 生成 `.env` 并随机生成密码 → 提示你粘贴大模型 API Key（屏幕不显示）→ 构建并启动。可以重复执行。
+
+以后更新代码：`cd /root/Aiget && git pull && bash deploy.sh`
+
+下面是手动部署的分步说明，脚本出问题时再看。
+
 ### 1. 安装 Docker
 
 ```bash

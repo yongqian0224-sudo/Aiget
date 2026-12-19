@@ -1,6 +1,7 @@
+# 镜像地址：国内服务器连不上 Docker Hub / 微软镜像站时，.env 里的 DOCKER_MIRROR、MCR_MIRROR 会走国内加速源
 services:
   db:
-    image: postgres:16-alpine
+    image: ${DOCKER_MIRROR:-docker.io}/library/postgres:16-alpine
     restart: always
     environment:
       POSTGRES_USER: aiget
@@ -10,11 +11,15 @@ services:
       - pgdata:/var/lib/postgresql/data
 
   redis:
-    image: redis:7-alpine
+    image: ${DOCKER_MIRROR:-docker.io}/library/redis:7-alpine
     restart: always
 
   backend:
-    build: ./backend
+    image: aiget-backend
+    build:
+      context: ./backend
+      args:
+        BASE_IMAGE: ${MCR_MIRROR:-mcr.microsoft.com}/playwright/python:v1.49.1-noble
     restart: always
     env_file: .env
     environment:
@@ -25,7 +30,11 @@ services:
       - appdata:/data
 
   worker:
-    build: ./backend
+    image: aiget-backend
+    build:
+      context: ./backend
+      args:
+        BASE_IMAGE: ${MCR_MIRROR:-mcr.microsoft.com}/playwright/python:v1.49.1-noble
     restart: always
     env_file: .env
     environment:
@@ -39,7 +48,11 @@ services:
       - appdata:/data
 
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        NODE_IMAGE: ${DOCKER_MIRROR:-docker.io}/library/node:20-alpine
+        NGINX_IMAGE: ${DOCKER_MIRROR:-docker.io}/library/nginx:1.27-alpine
     restart: always
     ports:
       - "80:80"

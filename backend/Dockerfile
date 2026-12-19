@@ -1,5 +1,6 @@
 # 后端 API 和 worker 共用这个镜像（自带 Chromium 浏览器）
-FROM mcr.microsoft.com/playwright/python:v1.49.1-noble
+ARG BASE_IMAGE=mcr.microsoft.com/playwright/python:v1.49.1-noble
+FROM ${BASE_IMAGE}
 
 ENV PYTHONUNBUFFERED=1 TZ=Asia/Shanghai
 # 中文字体：截图里的中文才不会变成方块

@@ -2,8 +2,9 @@ import logging
 
 from fastapi import FastAPI
 
+from . import wx_models  # noqa: F401  注册 wx_messages 表，让下面的 create_all 建出来
 from .db import Base, engine
-from .routers import auth, chat, data, douyin
+from .routers import auth, chat, data, douyin, wechat
 
 logging.basicConfig(level=logging.INFO)
 
@@ -14,6 +15,7 @@ app.include_router(auth.router)
 app.include_router(chat.router)
 app.include_router(douyin.router)
 app.include_router(data.router)
+app.include_router(wechat.router)
 
 
 @app.get("/api/health")

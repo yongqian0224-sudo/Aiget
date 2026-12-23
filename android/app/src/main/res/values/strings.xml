@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI微信助手</string>
+    <string name="acc_desc">打开微信会话，把 AI 生成的回复填入输入框并点击发送。只作用于微信。</string>
+</resources>
